@@ -161,6 +161,10 @@
   function alternar(row) {
     var it = itens.find(function(i){ return i.row === row; });
     if (!it) return;
+    if (it.status === 'Já temos') {
+      var ok = confirm('Desmarcar "' + it.item + '"?\nEle volta para a lista do que falta comprar.');
+      if (!ok) return;
+    }
     it.status = (it.status === 'Já temos') ? 'Falta' : 'Já temos';
     render();
     chamar({ action: 'toggle', row: row }).then(function(res){
