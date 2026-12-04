@@ -1,9 +1,31 @@
 const ABA = 'Itens';
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.api) {
+    return _api(e.parameter);
+  }
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('Enxoval — Daniel e Duda')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function _json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function _api(p) {
+  try {
+    if (p.action === 'toggle') {
+      return _json({ ok: true, status: toggleItem(Number(p.row)) });
+    }
+    if (p.action === 'add') {
+      return _json({ ok: true, row: addItem(p.item || '', p.area || 'Outra', p.detalhe || '') });
+    }
+    return _json({ ok: true, items: getItems() });
+  } catch (err) {
+    return _json({ ok: false, error: String(err) });
+  }
 }
 
 function _sheet() {

@@ -5,8 +5,9 @@ Checklist de enxoval da casa nova: a Duda abre o link no celular, marca os itens
 ## Como funciona
 
 - **Banco de dados:** planilha Google "Enxoval — Daniel e Duda", aba `Itens` (colunas: Item, Área, Status, Detalhe, Observação). Status: `Já temos` ou `Falta`.
-- **Sistema:** Google Apps Script ligado à planilha (`Code.gs` + `Index.html`), publicado como app da Web. A página lê os itens, marca/desmarca com um toque e adiciona itens novos — tudo gravando na planilha.
-- **Código-fonte:** guardado neste repositório como referência/backup. A versão que roda é a que está colada no Apps Script da planilha.
+- **Site (a cara):** `index.html` publicado no **GitHub Pages** deste repositório — design azul, responsivo para celular e tablet, instalável na tela inicial (manifest + `icone.svg`).
+- **API (a ponte):** Google Apps Script ligado à planilha (`Code.gs`), publicado como app da Web. O site chama a API para listar, marcar/desmarcar e adicionar itens, e ela grava na planilha. Endpoints: `?api=1&action=list`, `?api=1&action=toggle&row=N`, `?api=1&action=add&item=...&area=...&detalhe=...`.
+- **Reserva:** sem o parâmetro `api`, o mesmo Apps Script serve a página simples `Index.html` (versão de emergência, mesmo endereço /exec).
 
 ## Estrutura da lista
 
