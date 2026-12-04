@@ -30,6 +30,11 @@
   nav.chips::-webkit-scrollbar { display: none; }
   .chip { flex: 0 0 auto; font-size: 14px; padding: 9px 15px; border-radius: 99px; background: var(--cartao); border: 1px solid var(--borda); color: var(--suave); cursor: pointer; font-weight: 600; }
   .chip.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  nav.sub { display: flex; gap: 7px; overflow-x: auto; padding: 8px 16px 2px; scrollbar-width: none; max-width: 1080px; margin: 0 auto; align-items: center; }
+  nav.sub::-webkit-scrollbar { display: none; }
+  nav.sub .rotulo { flex: 0 0 auto; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+  .chip.sub { font-size: 13px; padding: 6px 12px; background: transparent; }
+  .chip.sub.on { background: var(--azul-medio); border-color: var(--azul-medio); }
   main { padding: 6px 16px 12px; max-width: 1080px; margin: 0 auto; }
   h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--azul); margin: 22px 2px 10px; }
   .grade { display: grid; grid-template-columns: 1fr; gap: 9px; }
@@ -70,6 +75,7 @@
 </header>
 
 <nav class="chips" id="chips"></nav>
+<nav class="sub" id="chipsAreas"></nav>
 <main>
   <div class="erro" id="erro"></div>
   <div id="lista"><div class="vazio">Carregando a lista…</div></div>
@@ -82,8 +88,8 @@
   <form id="form">
     <input id="novoItem" placeholder="Nome do item" required>
     <select id="novaArea">
-      <option>Cozinha</option><option>Mesa</option><option>Banheiro</option>
-      <option>Quarto</option><option>Churrasco</option><option>Limpeza</option><option>Outra</option>
+      <option>Cozinha</option><option>Banheiro</option>
+      <option>Quarto</option><option>Limpeza</option><option>Outra</option>
     </select>
     <input id="novoDetalhe" placeholder="Detalhe (opcional) — ex.: 6 peças">
     <button class="add" type="submit">Adicionar</button>
@@ -93,11 +99,11 @@
 
 <script>
   var API = 'https://script.google.com/macros/s/AKfycbzMNSvwV1aGfgSAzsUIbpWo-3am-WQbAIjc6tsx0f-YIkZzhyYp-4XB6IBUHwUsmWeb/exec';
-  var ICONES = { 'Cozinha':'🍳', 'Mesa':'🍽️', 'Banheiro':'🚿', 'Quarto':'🛏️', 'Churrasco':'🔥', 'Limpeza':'🧹', 'Outra':'📦' };
-  var ORDEM = ['Cozinha','Mesa','Banheiro','Quarto','Churrasco','Limpeza','Outra'];
-  var FILTROS = [ {id:'todas', rotulo:'✨ Todas'}, {id:'falta', rotulo:'🛒 Falta comprar'}, {id:'temos', rotulo:'✅ Já temos'} ]
-    .concat(ORDEM.map(function(a){ return { id:'area:'+a, rotulo:(ICONES[a]||'') + ' ' + a }; }));
+  var ICONES = { 'Cozinha':'🍳', 'Banheiro':'🚿', 'Quarto':'🛏️', 'Limpeza':'🧹', 'Outra':'📦' };
+  var ORDEM = ['Cozinha','Banheiro','Quarto','Limpeza','Outra'];
+  var FILTROS = [ {id:'todas', rotulo:'✨ Todas'}, {id:'falta', rotulo:'🛒 Falta comprar'}, {id:'temos', rotulo:'✅ Já temos'} ];
   var filtro = 'todas';
+  var filtroArea = '';
   var busca = '';
   var itens = [];
 
@@ -105,15 +111,21 @@
     document.getElementById('chips').innerHTML = FILTROS.map(function(f){
       return '<button class="chip' + (filtro === f.id ? ' on' : '') + '" data-f="' + f.id + '">' + f.rotulo + '</button>';
     }).join('');
-    document.querySelectorAll('.chip').forEach(function(c){
+    document.querySelectorAll('#chips .chip').forEach(function(c){
       c.addEventListener('click', function(){ filtro = c.dataset.f; montarChips(); render(); });
+    });
+    document.getElementById('chipsAreas').innerHTML = '<span class="rotulo">Áreas</span>' + ORDEM.map(function(a){
+      return '<button class="chip sub' + (filtroArea === a ? ' on' : '') + '" data-a="' + a + '">' + (ICONES[a]||'') + ' ' + a + '</button>';
+    }).join('');
+    document.querySelectorAll('#chipsAreas .chip').forEach(function(c){
+      c.addEventListener('click', function(){ filtroArea = (filtroArea === c.dataset.a) ? '' : c.dataset.a; montarChips(); render(); });
     });
   }
 
   function visivel(i) {
     if (filtro === 'falta' && i.status === 'Já temos') return false;
     if (filtro === 'temos' && i.status !== 'Já temos') return false;
-    if (filtro.indexOf('area:') === 0 && i.area !== filtro.slice(5)) return false;
+    if (filtroArea && i.area !== filtroArea) return false;
     if (busca && i.item.toLowerCase().indexOf(busca) === -1) return false;
     return true;
   }
